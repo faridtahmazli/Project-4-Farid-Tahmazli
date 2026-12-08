@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="600" viewBox="0 0 1600 600" role="img" aria-labelledby="title description">
+  <title id="title">Roman Colosseum at sunset</title>
+  <desc id="description">A colorful illustrated Roman landscape with a glowing sunset, distant hills, cypress trees, and a tiered stone Colosseum.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#263b68"/>
+      <stop offset=".48" stop-color="#73506a"/>
+      <stop offset=".78" stop-color="#df7650"/>
+      <stop offset="1" stop-color="#f6bd65"/>
+    </linearGradient>
+    <radialGradient id="sun">
+      <stop stop-color="#fff5bf" stop-opacity=".98"/>
+      <stop offset=".45" stop-color="#ffd36f" stop-opacity=".72"/>
+      <stop offset="1" stop-color="#f08a4b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="marble" x2="0" y2="1">
+      <stop stop-color="#ffe2a0"/>
+      <stop offset=".38" stop-color="#d89c5e"/>
+      <stop offset="1" stop-color="#9b6546"/>
+    </linearGradient>
+    <linearGradient id="meadow" x2="0" y2="1">
+      <stop stop-color="#6c8849"/>
+      <stop offset="1" stop-color="#344b38"/>
+    </linearGradient>
+    <linearGradient id="arch" x2="0" y2="1">
+      <stop stop-color="#302d42"/>
+      <stop offset="1" stop-color="#624039"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1600v600H0z"/>
+  <circle cx="1260" cy="188" r="205" fill="url(#sun)"/>
+  <circle cx="1260" cy="188" r="54" fill="#ffe5a0" stroke="#fff1c0" stroke-width="5"/>
+  <g fill="#fff0d0" opacity=".22">
+    <path d="M76 145c42-34 84-26 104-2 26-28 76-20 88 12 38 1 53 24 48 43H69c-12-19-7-40 7-53Z"/>
+    <path d="M1140 90c32-28 73-25 91-1 27-25 69-14 80 13 34 3 48 23 43 40h-229c-12-17-2-41 15-52Z"/>
+  </g>
+  <path fill="#293d5d" d="M0 395 105 264l92 99 108-183 116 218 123-135 110 149 148-190 133 173 116-173 105 142 122-160 122 163v233H0z"/>
+  <path fill="#40514f" d="m0 421 155-111 109 88 139-153 118 155 139-105 134 114 130-139 125 141 145-116 121 132 185-151v224H0z"/>
+  <path fill="url(#meadow)" d="M0 425q140-46 270 4 128-59 254 3 155-59 302 4 120-50 251 2 141-62 277 2 119-44 246 5v155H0z"/>
+  <g fill="#24423a" stroke="#172c35" stroke-width="7" stroke-linejoin="round">
+    <path d="M70 428q-42-125 0-235 42 110 0 235Z"/>
+    <path d="M115 428q-34-91 0-177 34 86 0 177Z"/>
+    <path d="M1454 428q-47-137 0-256 47 119 0 256Z"/>
+    <path d="M1508 428q-35-105 0-198 35 93 0 198Z"/>
+    <path d="M1080 428q-36-104 0-192 36 88 0 192Z"/>
+  </g>
+  <g fill="#7ea05c" opacity=".85">
+    <path d="m188 421 22-84 16 84zm101 9 25-97 20 97zm1040-8 22-83 18 83zm123 5 25-98 20 98z"/>
+  </g>
+
+  <g stroke="#4a302b" stroke-linejoin="round">
+    <path fill="#6c4439" stroke-width="13" d="M315 433 354 233q257-145 520 0l44 200z"/>
+    <path fill="url(#marble)" stroke-width="10" d="M348 424 382 250q230-124 464 0l36 174z"/>
+    <path fill="none" stroke="#ffe0a0" stroke-width="17" d="M370 260q244-126 490 0"/>
+    <path fill="none" stroke="#a86447" stroke-width="12" d="M352 326q266-8 517 0M340 420h557"/>
+    <g fill="url(#arch)" stroke-width="7">
+      <path d="M397 419v-78a43 43 0 0 1 86 0v78z"/>
+      <path d="M493 419v-83a43 43 0 0 1 86 0v83z"/>
+      <path d="M589 419v-85a43 43 0 0 1 86 0v85z"/>
+      <path d="M685 419v-83a43 43 0 0 1 86 0v83z"/>
+      <path d="M781 419v-78a43 43 0 0 1 86 0v78z"/>
+    </g>
+    <g fill="#ffe0a0" stroke="#704737" stroke-width="6">
+      <path d="M418 300v-47a29 29 0 0 1 58 0v47z"/>
+      <path d="M499 284v-46a29 29 0 0 1 58 0v46z"/>
+      <path d="M580 278v-47a29 29 0 0 1 58 0v47z"/>
+      <path d="M661 284v-46a29 29 0 0 1 58 0v46z"/>
+      <path d="M742 300v-47a29 29 0 0 1 58 0v47z"/>
+    </g>
+    <path fill="#b5754b" stroke-width="9" d="M314 432h617v32H314z"/>
+    <path fill="#372c39" stroke-width="8" d="M585 432v-66a36 36 0 0 1 72 0v66z"/>
+    <path fill="#c64738" stroke-width="5" d="M527 213v-80h9v80q42 5 64 34-38-22-75-16-37-6-75 16 22-29 77-34Z"/>
+    <path fill="#e1af65" stroke-width="4" d="M529 178h9v29h-9z"/>
+  </g>
+  <g fill="#f3c477" opacity=".62">
+    <path d="M370 255q240-121 488 0l-11 13q-236-108-466 0z"/>
+    <path d="M362 418h535v8H362z"/>
+  </g>
+  <path fill="#3c6544" d="M0 472q190-35 375 1 209-32 390 4 231-34 419 1 203-31 416-1v123H0z"/>
+  <path fill="#314b3d" d="M0 524q214-24 419 0 224-24 425 1 224-25 421 0 186-22 335 1v74H0z"/>
+  <g fill="#ffdb85" opacity=".9">
+    <circle cx="238" cy="455" r="4"/><circle cx="277" cy="475" r="3"/><circle cx="1018" cy="466" r="4"/>
+    <circle cx="1110" cy="446" r="3"/><circle cx="1361" cy="477" r="4"/><circle cx="145" cy="492" r="3"/>
+  </g>
+</svg>

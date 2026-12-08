@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0a09">
+  <title>Skill Arena | Farid Tahmazli</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="skill-page">
+  <header class="site-header"><nav class="nav-shell" aria-label="Main navigation">
+    <a class="brand" href="index.html" aria-label="Farid Tahmazli home"><span class="brand-mark">FT</span><span>Farid Tahmazli</span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open navigation"><span></span><span></span><span></span></button>
+    <div class="nav-links" id="nav-links"><a href="index.html">Home</a><a href="about.html">About</a><a href="projects.html">Projects</a><a href="skill-tree.html" class="active">Skill Arena</a></div>
+  </nav></header>
+  <main class="game-main">
+    <section class="game-toolbar">
+      <div><p class="eyebrow">Arena of disciplina · interactive portfolio</p><h1>The Roman Skill Arena</h1><p class="game-lead">Run and fight across a pixel-styled Colosseum world, defeat its ancient guardians, and uncover the scrolls of Farid's studies and projects.</p></div>
+      <div class="hud-actions"><button class="sound-button" id="sound-toggle" type="button" aria-pressed="true">Sound: On</button><button class="hud-button" id="reset-progress" type="button">Reset / Replay</button></div>
+    </section>
+    <section class="game-hud" aria-label="Game status">
+      <div class="stat-chip"><span>Health</span><div class="health-track" role="progressbar" aria-label="Health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div class="health-fill" id="health-fill"></div></div><strong id="health-value">100</strong></div>
+      <div class="stat-chip"><span>Gold / XP</span><strong><span id="gold-value">0</span> gold · <span id="xp-value">0</span> XP</strong></div>
+      <div class="stat-chip"><span>Relics collected</span><strong id="relic-count">0 / 6</strong></div>
+      <div class="stat-chip"><span>Checkpoint</span><strong id="stage-value">The Marble Approach</strong></div>
+      <div class="stat-chip game-message" id="game-message" aria-live="polite">Defeat a guardian to earn a treasure chest.</div>
+    </section>
+    <section class="game-frame" aria-label="Playable side-scrolling Roman arena">
+      <canvas id="game-canvas" width="1000" height="560" tabindex="0" aria-label="Side-scrolling Roman arena. Move with A and D or arrow keys, jump with W or Up, crouch with C, block with E, and strike with Space or click."></canvas>
+      <div class="loot-toast" id="loot-toast" role="status" aria-live="polite" hidden></div>
+      <div class="canvas-hint" aria-hidden="true">A / D (← / →) move · W (↑) jump · C crouch · E block · Space strike</div>
+    </section>
+    <section class="arena-tools" aria-label="Arena controls">
+      <div class="side-controls" aria-label="Touch movement controls"><button type="button" data-key="ArrowLeft" aria-label="Move left">←</button><button type="button" data-key="ArrowRight" aria-label="Move right">→</button></div>
+      <div class="action-buttons">
+        <button class="jump-button" id="jump-button" type="button">Jump (W)</button>
+        <button class="crouch-button" id="crouch-button" data-key="c" type="button" aria-label="Hold to crouch">Crouch (C)</button>
+        <button class="shield-button" id="shield-button" data-key="e" type="button" aria-label="Hold to block">🛡 Block (E)</button>
+        <button class="attack-button" id="attack-button" type="button">⚔ Strike (Space)</button>
+        <button class="respawn-button" id="respawn-button" type="button" hidden>Return to checkpoint</button>
+      </div>
+      <p class="controls-note">Move A / D (← / →) · Jump W (↑) · C crouch / dodge high strikes · E block · Space or click to strike</p>
+    </section>
+    <section class="codex-section" id="codex-section" aria-labelledby="codex-title">
+      <div class="codex-heading"><div><p class="eyebrow">Tabula skillorum</p><h2 id="codex-title">Scroll Drawer</h2></div><span class="codex-counter" id="codex-counter">0 scrolls revealed</span></div>
+      <div class="codex-list" id="codex-list" aria-live="polite"></div>
+    </section>
+    <p class="game-access-note">The complete background and project details are also available on the <a href="about.html">About</a> and <a href="projects.html">Projects</a> pages.</p>
+  </main>
+  <footer class="site-footer"><p>© 2026 Farid Tahmazli · SITE 1101</p><a class="github-link" href="https://github.com/faridtahmazli/Project-4-Farid-Tahmazli" target="_blank" rel="noreferrer" aria-label="GitHub repository"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.23c-3.22.7-3.9-1.37-3.9-1.37-.53-1.34.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.77 2.71 1.26 3.37.96.1-.75.41-1.26.74-1.55-2.57-.29-5.27-1.28-5.27-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.16 1.19A10.98 10.98 0 0 1 12 6.1c.98 0 1.95.13 2.87.39 2.19-1.5 3.15-1.19 3.15-1.19.64 1.59.24 2.77.12 3.06.74.81 1.19 1.84 1.19 3.1 0 4.42-2.71 5.39-5.29 5.68.42.36.79 1.07.79 2.16v3.2c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>GitHub</a></footer>
+  <script src="js/relics.js"></script><script src="js/main.js"></script><script src="js/skill-tree.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" rx="24" fill="#07090d"/>
+  <rect x="45" y="55" width="550" height="250" rx="18" fill="#0f172a" stroke="#1e3a5f" stroke-width="4"/>
+  <rect x="80" y="92" width="228" height="175" rx="10" fill="#132238" stroke="#22c55e" stroke-width="3"/>
+  <path d="M112 126h156M112 158h112M112 190h156M112 222h92" stroke="#d4af37" stroke-width="10" stroke-linecap="round"/>
+  <rect x="355" y="92" width="205" height="175" rx="10" fill="#101827" stroke="#1e3a5f" stroke-width="3"/>
+  <circle cx="457" cy="150" r="34" fill="#15803d" stroke="#22c55e" stroke-width="4"/>
+  <path d="M457 116v68M423 150h68" stroke="#dff7e9" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="457" cy="150" r="76" fill="none" stroke="#b45309" stroke-width="3" stroke-dasharray="8 12"/>
+  <text x="457" y="250" fill="#dbeafe" font-family="Arial" font-size="18" text-anchor="middle" font-weight="700">CODE + AI</text>
+  <text x="320" y="38" fill="#22c55e" font-family="Arial" font-size="20" text-anchor="middle" font-weight="700">HOUR OF CODE &amp; AI</text>
+</svg>
