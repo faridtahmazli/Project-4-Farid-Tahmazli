@@ -9,7 +9,14 @@
   const H = canvas.height;
   const WORLD_W = 3600;
   const GROUND = 360;
-  const MAX_THROW_RANGE = 520;
+  const MAX_THROW_RANGE = 2200;
+  const KUNAI_SPEED = 1500;
+  const KUNAI_LIFETIME = 1.8;
+  const TARGET_HIT_RADIUS = 44;
+  const PLAYER_HALF_WIDTH = 12;
+  const PLAYER_HEIGHT = 82;
+  const COURSE_START_X = 82;
+  const COURSE_LENGTH_METERS = 300;
   const STORAGE_KEY = "farid-ninja-cat-facts-v2";
   screen.imageSmoothingEnabled = false;
   const pixelCanvas = document.createElement("canvas");
@@ -56,26 +63,26 @@
     { x: 1740, y: GROUND, w: 440, h: H - GROUND, ground: true },
     { x: 2340, y: GROUND, w: 440, h: H - GROUND, ground: true },
     { x: 2940, y: GROUND, w: WORLD_W - 2940, h: H - GROUND, ground: true },
-    { x: 270, y: 305, w: 135, h: 18 },
-    { x: 395, y: 265, w: 130, h: 18 },
-    { x: 650, y: 300, w: 140, h: 18 },
-    { x: 830, y: 250, w: 140, h: 18 },
-    { x: 1260, y: 300, w: 140, h: 18 },
-    { x: 1430, y: 250, w: 140, h: 18 },
-    { x: 1900, y: 300, w: 140, h: 18 },
-    { x: 2070, y: 250, w: 140, h: 18 },
-    { x: 2500, y: 300, w: 140, h: 18 },
-    { x: 2670, y: 250, w: 140, h: 18 },
-    { x: 3180, y: 300, w: 150, h: 18 }
+    { x: 210, y: 315, w: 90, h: 18 },
+    { x: 400, y: 250, w: 120, h: 18 },
+    { x: 635, y: 300, w: 100, h: 18 },
+    { x: 840, y: 245, w: 105, h: 18 },
+    { x: 1215, y: 315, w: 100, h: 18 },
+    { x: 1420, y: 255, w: 105, h: 18 },
+    { x: 1810, y: 305, w: 105, h: 18 },
+    { x: 2020, y: 245, w: 105, h: 18 },
+    { x: 2410, y: 315, w: 105, h: 18 },
+    { x: 2620, y: 250, w: 105, h: 18 },
+    { x: 3090, y: 300, w: 120, h: 18 }
   ];
 
   const targets = facts.map((fact, index) => {
     const positions = [
-      { x: 490, y: 215 },
-      { x: 955, y: 200 },
-      { x: 1555, y: 200 },
-      { x: 2195, y: 200 },
-      { x: 2795, y: 200 }
+      { x: 550, y: 145 },
+      { x: 1010, y: 125 },
+      { x: 1600, y: 145 },
+      { x: 2200, y: 120 },
+      { x: 2800, y: 135 }
     ];
     return {
       ...fact,
@@ -85,6 +92,7 @@
       wobble: 0
     };
   });
+  const COURSE_END_X = targets[targets.length - 1].x;
 
   const checkpoints = [80, 600, 1200, 1800, 2400, 3000, 3470];
   const factCards = new Map(
@@ -101,7 +109,7 @@
   const stageLabel = document.getElementById("game-stage");
   const distanceLabel = document.getElementById("game-distance");
   const resetButton = document.getElementById("ninja-reset");
-  const throwButton = document.getElementById("throw-star");
+  const throwButton = document.getElementById("throw-kunai");
   const validIds = new Set(facts.map(fact => fact.id));
   let unlocked = new Set();
   try {
@@ -119,7 +127,8 @@
     vy: 0,
     facing: 1,
     grounded: true,
-    jumps: 0
+    jumps: 0,
+    throwTimer: 0
   };
   let respawnPoint = { x: player.x, feetY: player.feetY };
   let cameraX = 0;
@@ -232,98 +241,173 @@
     }
   }
 
-  function drawShuriken(x, y, rotation, size) {
-    ctx.save();
-    ctx.translate(Math.round(x), Math.round(y));
-    ctx.rotate(rotation);
-    ctx.fillStyle = "#20202b";
-    ctx.beginPath();
-    ctx.moveTo(0, -size - 3);
-    ctx.lineTo(4, -4);
-    ctx.lineTo(size + 3, 0);
-    ctx.lineTo(4, 4);
-    ctx.lineTo(0, size + 3);
-    ctx.lineTo(-4, 4);
-    ctx.lineTo(-size - 3, 0);
-    ctx.lineTo(-4, -4);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = "#e5e9d2";
-    ctx.beginPath();
-    ctx.moveTo(0, -size);
-    ctx.lineTo(3, -3);
-    ctx.lineTo(size, 0);
-    ctx.lineTo(3, 3);
-    ctx.lineTo(0, size);
-    ctx.lineTo(-3, 3);
-    ctx.lineTo(-size, 0);
-    ctx.lineTo(-3, -3);
-    ctx.closePath();
-    ctx.fill();
-    pixelRect(-2, -2, 4, 4, "#ef9f4d");
-    ctx.restore();
+  function drawKunai(x, y, angle, scale, showTrail, trailPhase) {
+    const alongX = Math.cos(angle);
+    const alongY = Math.sin(angle);
+    const acrossX = -alongY;
+    const acrossY = alongX;
+    const block = (along, across, width, height, color) => {
+      const centerX = x + (alongX * along + acrossX * across) * scale;
+      const centerY = y + (alongY * along + acrossY * across) * scale;
+      const blockWidth = Math.max(1, Math.round(width * scale));
+      const blockHeight = Math.max(1, Math.round(height * scale));
+      pixelRect(
+        Math.round(centerX - blockWidth / 2),
+        Math.round(centerY - blockHeight / 2),
+        blockWidth,
+        blockHeight,
+        color
+      );
+    };
+
+    if (showTrail && trailPhase % 2 === 0) {
+      block(-18, -3, 6, 2, "#c8d6c6");
+      block(-23, 3, 4, 2, "#d4bd7b");
+    }
+
+    block(-12, 0, 5, 5, "#20232b");
+    block(-12, 0, 2, 2, "#bdc8cc");
+    block(-9, 0, 4, 4, "#292b34");
+    block(-7, 0, 2, 4, "#a94243");
+    block(-5, 0, 4, 4, "#292b34");
+    block(-2, 0, 3, 8, "#20232b");
+    block(-2, -3, 2, 2, "#9fa9ae");
+    block(-2, 3, 2, 2, "#9fa9ae");
+
+    const blade = [
+      { along: 1, width: 7 },
+      { along: 3, width: 6 },
+      { along: 5, width: 5 },
+      { along: 7, width: 4 },
+      { along: 9, width: 3 },
+      { along: 11, width: 2 }
+    ];
+    blade.forEach(section => {
+      block(section.along, 0, section.width + 2, section.width + 2, "#252a32");
+      block(section.along, 0, section.width, section.width, "#8998a2");
+      block(section.along, -1, Math.max(1, section.width - 2), 2, "#e1e7e5");
+    });
+    block(13, 0, 2, 2, "#f5f2df");
   }
 
   function drawCat(time) {
     const x = player.x - cameraX;
     const foot = player.feetY;
-    const running = player.grounded && Math.abs(player.vx) > 25;
-    const stride = running ? Math.sin(time * 0.025) * 4 : 0;
-    const tailWave = Math.sin(time * 0.012) * 6 + (running ? Math.sin(time * 0.025) * 3 : 0);
-    const bob = running ? Math.abs(Math.sin(time * 0.025)) * 2 : 0;
+    const throwing = player.throwTimer > 0;
+    const running = player.grounded && Math.abs(player.vx) > 25 && !throwing;
+    const jumping = !player.grounded;
+    const runPhase = time * 0.025;
+    const stride = running ? Math.round(Math.sin(runPhase) * 5) : 0;
+    const tailWave = Math.round(Math.sin(time * 0.012) * 5 +
+      (running ? Math.sin(runPhase) * 3 : 0) +
+      (jumping ? Math.sin(time * 0.02) * 3 : 0));
+    const bob = running ? Math.round(Math.abs(Math.sin(runPhase)) * 2) : 0;
+    const rearArmLift = running ? Math.round(Math.sin(runPhase + Math.PI) * 4) : 0;
+    const frontArmLift = running ? Math.round(Math.sin(runPhase) * 4) : 0;
+    const rearLegOffset = running ? -stride : jumping ? -5 : throwing ? -8 : -2;
+    const frontLegOffset = running ? stride : jumping ? 7 : throwing ? 10 : 3;
+    const rearLegY = jumping ? -29 : throwing ? -17 : -21;
+    const frontLegY = jumping ? -22 : throwing ? -23 : -21;
+    const lean = throwing ? 4 : running ? 2 : jumping ? 1 : 0;
 
     ctx.fillStyle = "rgba(21,42,37,.34)";
-    ctx.fillRect(x - 20, foot + 4, 40, 5);
+    ctx.fillRect(Math.round(x - 20), Math.round(foot + 4), 40, 5);
     ctx.save();
-    ctx.translate(Math.round(x), Math.round(foot - bob));
+    ctx.translate(Math.round(x + lean), Math.round(foot - bob - (jumping ? 2 : 0)));
     ctx.scale(player.facing, 1);
 
-    pixelRect(-15, -27 + tailWave, 12, 9, "#211f2a");
-    pixelRect(-23, -35 + tailWave, 12, 10, "#df7838");
-    pixelRect(-33, -41 + tailWave * 1.15, 13, 9, "#f29b48");
-    pixelRect(-43, -47 + tailWave * 1.25, 12, 9, "#df7838");
-    pixelRect(-49, -53 + tailWave * 1.3, 9, 9, "#27212d");
-    pixelRect(-46, -50 + tailWave * 1.3, 5, 5, "#f29b48");
+    pixelRect(-20, -39 + tailWave, 15, 11, "#171820");
+    pixelRect(-30, -47 + tailWave, 15, 11, "#171820");
+    pixelRect(-40, -54 + tailWave, 14, 11, "#171820");
+    pixelRect(-48, -61 + tailWave, 12, 10, "#171820");
+    pixelRect(-18, -37 + tailWave, 10, 7, "#d87935");
+    pixelRect(-28, -45 + tailWave, 10, 7, "#f29b48");
+    pixelRect(-38, -52 + tailWave, 9, 7, "#ce6b31");
+    pixelRect(-46, -59 + tailWave, 7, 6, "#f29b48");
+    pixelRect(-31, -45 + tailWave, 4, 7, "#823d2b");
+    pixelRect(-42, -53 + tailWave, 4, 7, "#823d2b");
 
-    pixelRect(-12 + stride, -18, 9, 15, "#211f2a");
-    pixelRect(4 - stride, -18, 9, 15, "#211f2a");
-    pixelRect(-15 + stride, -5, 15, 5, "#15171e");
-    pixelRect(1 - stride, -5, 15, 5, "#15171e");
-    pixelRect(-17, -45, 34, 31, "#171820");
-    pixelRect(-13, -43, 26, 4, "#34313d");
-    pixelRect(-18, -30, 10, 9, "#211f2a");
-    pixelRect(8, -31, 12, 8, "#211f2a");
-    pixelRect(14, -34, 7, 7, "#15171e");
-    pixelRect(-18, -18, 36, 5, "#c84643");
-    pixelRect(-19, -16, 38, 3, "#f2b94f");
+    pixelRect(-23, -91 + tailWave, 16, 5, "#171820");
+    pixelRect(-30, -88 + tailWave, 12, 4, "#292b34");
+    pixelRect(-32, -86 + tailWave, 5, 3, "#ad3d42");
 
-    pixelRect(-20, -74, 40, 33, "#171820");
-    pixelRect(-18, -78, 13, 12, "#171820");
-    pixelRect(-16, -84, 9, 8, "#171820");
-    pixelRect(-14, -89, 5, 7, "#171820");
-    pixelRect(-12, -93, 2, 5, "#171820");
-    pixelRect(-14, -77, 7, 9, "#df7838");
-    pixelRect(-12, -83, 3, 7, "#f29b48");
-    pixelRect(5, -78, 13, 12, "#171820");
-    pixelRect(7, -84, 9, 8, "#171820");
-    pixelRect(10, -89, 5, 7, "#171820");
-    pixelRect(12, -93, 2, 5, "#171820");
-    pixelRect(8, -77, 7, 9, "#f29b48");
-    pixelRect(10, -83, 3, 7, "#df7838");
-    pixelRect(-14, -72, 28, 22, "#f29b48");
-    pixelRect(-12, -70, 24, 17, "#df7838");
-    pixelRect(-9, -66, 6, 5, "#fff0b8");
-    pixelRect(4, -66, 6, 5, "#fff0b8");
-    pixelRect(-7, -65, 3, 4, "#252b3b");
-    pixelRect(6, -65, 3, 4, "#252b3b");
-    pixelRect(-12, -59, 24, 6, "#171820");
-    pixelRect(-4, -55, 8, 4, "#df7838");
-    pixelRect(-19, -76, 38, 5, "#c84643");
-    pixelRect(-14, -78, 20, 3, "#f3c45f");
-    pixelRect(13, -59, 8, 2, "#f5d9ae");
-    pixelRect(17, -63, 9, 2, "#f5d9ae");
-    pixelRect(17, -55, 9, 2, "#f5d9ae");
-    pixelRect(22, -64, 3, 3, "#211f2a");
+    pixelRect(-14 + rearLegOffset, rearLegY, 14, 17, "#171820");
+    pixelRect(-12 + rearLegOffset, rearLegY + 2, 10, 12, "#292b34");
+    pixelRect(-15 + rearLegOffset, -9, 14, 5, "#a8323c");
+    pixelRect(-17 + rearLegOffset, -5, 18, 5, "#171820");
+    pixelRect(-15 + rearLegOffset, -4, 14, 3, "#d8dce2");
+    pixelRect(-4 + frontLegOffset, frontLegY, 14, 17, "#171820");
+    pixelRect(-2 + frontLegOffset, frontLegY + 2, 10, 12, "#292b34");
+    pixelRect(-5 + frontLegOffset, -9, 14, 5, "#a8323c");
+    pixelRect(-7 + frontLegOffset, -5, 18, 5, "#171820");
+    pixelRect(-5 + frontLegOffset, -4, 14, 3, "#e7e9e7");
+    pixelRect(-13 + rearLegOffset, -14, 12, 3, "#c6504b");
+    pixelRect(-4 + frontLegOffset, -14, 12, 3, "#c6504b");
+
+    pixelRect(-20, -60, 40, 39, "#11141a");
+    pixelRect(-17, -58, 34, 33, "#292b34");
+    pixelRect(-13, -55, 26, 25, "#20232b");
+    pixelRect(-13, -55, 4, 20, "#383a42");
+    pixelRect(9, -53, 4, 19, "#171820");
+    pixelRect(-9, -52, 18, 2, "#444650");
+    pixelRect(3, -48, 5, 3, "#e4e6df");
+    pixelRect(5, -50, 2, 7, "#e4e6df");
+
+    const sashShift = throwing ? -2 : running ? Math.round(Math.sin(runPhase) * 2) : 0;
+    pixelRect(-20, -35, 40, 9, "#171820");
+    pixelRect(-18, -34, 36, 6, "#a8323c");
+    pixelRect(-16, -33, 31, 2, "#e35a50");
+    pixelRect(-25 + sashShift, -32, 12, 5, "#a8323c");
+    pixelRect(-29 + sashShift, -30, 8, 4, "#c94a45");
+    pixelRect(5, -35, 8, 8, "#7f2934");
+    pixelRect(7, -34, 4, 6, "#e1b550");
+
+    const armY = jumping ? -51 : -47;
+    pixelRect(-21, armY + rearArmLift, 12, 9, "#171820");
+    pixelRect(-27, armY + rearArmLift + 5, 10, 8, "#292b34");
+    pixelRect(-29, armY + rearArmLift + 11, 8, 4, "#a8323c");
+    pixelRect(13, armY + frontArmLift, 13, 8, "#171820");
+    pixelRect(21, armY + frontArmLift + 2, 10, 7, "#292b34");
+    pixelRect(27, armY + frontArmLift + 5, 8, 4, "#a8323c");
+    pixelRect(32, armY + frontArmLift + 4, 8, 7, "#d77b3b");
+
+    if (throwing) {
+      pixelRect(12, -54, 17, 8, "#171820");
+      pixelRect(25, -57, 14, 7, "#292b34");
+      pixelRect(34, -56, 9, 5, "#a8323c");
+      pixelRect(40, -56, 7, 6, "#d77b3b");
+    } else {
+      drawKunai(38, armY + frontArmLift + 7, 0, 0.7, false, 0);
+    }
+
+    pixelRect(-22, -91, 44, 37, "#171820");
+    pixelRect(-18, -101, 15, 18, "#171820");
+    pixelRect(-15, -106, 9, 9, "#171820");
+    pixelRect(-14, -98, 8, 11, "#d87935");
+    pixelRect(-11, -103, 4, 7, "#f29b48");
+    pixelRect(3, -101, 15, 18, "#171820");
+    pixelRect(6, -106, 9, 9, "#171820");
+    pixelRect(7, -98, 8, 11, "#d87935");
+    pixelRect(9, -103, 4, 7, "#f29b48");
+    pixelRect(-16, -87, 32, 29, "#c96b32");
+    pixelRect(-12, -83, 24, 22, "#f29b48");
+    pixelRect(-9, -79, 6, 3, "#823d2b");
+    pixelRect(3, -79, 6, 3, "#823d2b");
+    pixelRect(-10, -75, 6, 6, "#fff0c8");
+    pixelRect(4, -75, 6, 6, "#fff0c8");
+    pixelRect(-8, -74, 3, 4, "#20232b");
+    pixelRect(5, -74, 3, 4, "#20232b");
+    pixelRect(-20, -89, 40, 7, "#252831");
+    pixelRect(-16, -84, 32, 2, "#a8323c");
+    pixelRect(-18, -72, 36, 10, "#20232b");
+    pixelRect(-5, -69, 10, 5, "#c96b32");
+    pixelRect(-2, -71, 4, 3, "#f3d9b2");
+    pixelRect(-17, -68, 7, 1, "#e8d9bd");
+    pixelRect(-19, -64, 9, 1, "#e8d9bd");
+    pixelRect(10, -68, 7, 1, "#e8d9bd");
+    pixelRect(10, -64, 9, 1, "#e8d9bd");
+    pixelRect(-24, -88 + tailWave, 13, 3, "#252831");
+    pixelRect(-31, -86 + tailWave, 10, 3, "#a8323c");
 
     ctx.restore();
   }
@@ -405,9 +489,10 @@
     makeBurst(target.x, target.y, 30);
   }
 
-  function fireShuriken(point) {
+  function fireKunai(point) {
     if (cooldown > 0 || !point) return;
-    const start = { x: player.x + player.facing * 24, y: player.feetY - 50 };
+    const facing = point.x >= player.x ? 1 : -1;
+    const start = { x: player.x + facing * 42, y: player.feetY - 50 };
     const dx = point.x - start.x;
     const dy = point.y - start.y;
     const distance = Math.max(1, Math.hypot(dx, dy));
@@ -415,15 +500,16 @@
       feedback.textContent = "That target is too far away. Parkour closer before throwing.";
       return;
     }
-    player.facing = dx >= 0 ? 1 : -1;
+    player.facing = facing;
+    player.throwTimer = 0.24;
     projectiles.push({
       x: start.x,
       y: start.y,
-      vx: dx / distance * 1000,
-      vy: dy / distance * 1000,
-      rotation: 0,
+      vx: dx / distance * KUNAI_SPEED,
+      vy: dy / distance * KUNAI_SPEED,
+      rotation: Math.atan2(dy, dx),
       travelled: 0,
-      life: 0.8
+      life: KUNAI_LIFETIME
     });
     cooldown = 0.16;
   }
@@ -454,8 +540,93 @@
     player.jumps += 1;
   }
 
+  function platformBottom(platform) {
+    return platform.y + platform.h;
+  }
+
+  function platformSideBottom(platform) {
+    return platform.ground ? H + 100 + PLAYER_HEIGHT : platformBottom(platform);
+  }
+
+  function overlapsPlayerHorizontally(platform) {
+    return player.x + PLAYER_HALF_WIDTH > platform.x &&
+      player.x - PLAYER_HALF_WIDTH < platform.x + platform.w;
+  }
+
+  function resolveHorizontalMovement(deltaX, previousX) {
+    const candidateX = clamp(previousX + deltaX, 28, WORLD_W - 28);
+    let resolvedX = candidateX;
+
+    if (deltaX > 0) {
+      for (const platform of platforms) {
+        const overlapsVertically = player.feetY > platform.y &&
+          player.feetY - PLAYER_HEIGHT < platformSideBottom(platform);
+        const crossedLeftWall = previousX + PLAYER_HALF_WIDTH <= platform.x &&
+          candidateX + PLAYER_HALF_WIDTH > platform.x;
+        if (overlapsVertically && crossedLeftWall) {
+          resolvedX = Math.min(resolvedX, platform.x - PLAYER_HALF_WIDTH);
+        }
+      }
+    } else if (deltaX < 0) {
+      for (const platform of platforms) {
+        const overlapsVertically = player.feetY > platform.y &&
+          player.feetY - PLAYER_HEIGHT < platformSideBottom(platform);
+        const rightWall = platform.x + platform.w;
+        const crossedRightWall = previousX - PLAYER_HALF_WIDTH >= rightWall &&
+          candidateX - PLAYER_HALF_WIDTH < rightWall;
+        if (overlapsVertically && crossedRightWall) {
+          resolvedX = Math.max(resolvedX, rightWall + PLAYER_HALF_WIDTH);
+        }
+      }
+    }
+
+    player.x = resolvedX;
+    if (resolvedX !== candidateX) player.vx = 0;
+  }
+
+  function resolveVerticalMovement(previousFeet, verticalDelta) {
+    const nextFeet = previousFeet + verticalDelta;
+    player.grounded = false;
+
+    if (verticalDelta >= 0) {
+      let landing = null;
+      for (const platform of platforms) {
+        const crossedSurface = previousFeet <= platform.y + 1 && nextFeet >= platform.y;
+        if (overlapsPlayerHorizontally(platform) && crossedSurface &&
+            (!landing || platform.y < landing.y)) {
+          landing = platform;
+        }
+      }
+      if (landing) {
+        landOn(landing);
+      } else {
+        player.feetY = nextFeet;
+      }
+      return;
+    }
+
+    const previousTop = previousFeet - PLAYER_HEIGHT;
+    const nextTop = nextFeet - PLAYER_HEIGHT;
+    let ceiling = null;
+    for (const platform of platforms) {
+      const bottom = platformBottom(platform);
+      const crossedUnderside = previousTop >= bottom && nextTop <= bottom;
+      if (overlapsPlayerHorizontally(platform) && crossedUnderside &&
+          (!ceiling || bottom > platformBottom(ceiling))) {
+        ceiling = platform;
+      }
+    }
+    if (ceiling) {
+      player.feetY = platformBottom(ceiling) + PLAYER_HEIGHT;
+      player.vy = 0;
+    } else {
+      player.feetY = nextFeet;
+    }
+  }
+
   function update(dt) {
     cooldown = Math.max(0, cooldown - dt);
+    player.throwTimer = Math.max(0, player.throwTimer - dt);
     const left = keys.a || keys.ArrowLeft;
     const right = keys.d || keys.ArrowRight;
     const direction = (right ? 1 : 0) - (left ? 1 : 0);
@@ -468,26 +639,13 @@
     player.vx = clamp(player.vx, -390, 390);
     const previousX = player.x;
     const previousFeet = player.feetY;
-    player.x = clamp(player.x + player.vx * dt, 28, WORLD_W - 28);
+    resolveHorizontalMovement(player.vx * dt, previousX);
     if (keys.s || keys.ArrowDown) {
       if (!player.grounded) player.vy += 1200 * dt;
     }
-    player.feetY += player.vy * dt;
+    const verticalDelta = player.vy * dt;
     player.vy += 1450 * dt;
-    player.grounded = false;
-
-    if (player.vy >= 0) {
-      const leftEdge = player.x - 12;
-      const rightEdge = player.x + 12;
-      for (const platform of platforms) {
-        const overlaps = rightEdge > platform.x && leftEdge < platform.x + platform.w;
-        const crossedSurface = previousFeet <= platform.y + 1 && player.feetY >= platform.y;
-        if (overlaps && crossedSurface) {
-          landOn(platform);
-          break;
-        }
-      }
-    }
+    resolveVerticalMovement(previousFeet, verticalDelta);
 
     if (player.feetY > H + 100) {
       makeBurst(player.x, player.feetY, 12);
@@ -497,6 +655,7 @@
       player.vy = 0;
       player.grounded = true;
       player.jumps = 0;
+      player.throwTimer = 0;
       projectiles = [];
       feedback.textContent = "Missed a ledge — safely respawned at your last platform.";
     }
@@ -513,7 +672,6 @@
       const oldY = projectile.y;
       projectile.x += projectile.vx * dt;
       projectile.y += projectile.vy * dt;
-      projectile.rotation += dt * 22;
       projectile.life -= dt;
       projectile.travelled += Math.hypot(projectile.vx, projectile.vy) * dt;
       if (projectile.travelled > MAX_THROW_RANGE) {
@@ -523,8 +681,8 @@
 
       const target = targets.find(item =>
         !item.broken &&
-        Math.abs(projectile.x - item.x) < 24 &&
-        Math.abs(projectile.y - item.y) < 23
+        Math.abs(projectile.x - item.x) <= TARGET_HIT_RADIUS &&
+        Math.abs(projectile.y - item.y) <= TARGET_HIT_RADIUS
       );
       if (target) {
         projectile.life = 0;
@@ -564,7 +722,12 @@
   function updateHud() {
     const found = targets.filter(target => target.broken).length;
     const stageText = `PERCH ${Math.min(5, found + 1)} / 5`;
-    const distanceText = `${Math.round(player.x)}m`;
+    const progressRatio = clamp(
+      (player.x - COURSE_START_X) / (COURSE_END_X - COURSE_START_X),
+      0,
+      1
+    );
+    const distanceText = `${Math.round(progressRatio * COURSE_LENGTH_METERS)}m`;
     if (stageText !== lastHudStage) {
       stageLabel.textContent = stageText;
       lastHudStage = stageText;
@@ -581,7 +744,16 @@
     drawPlatforms();
     drawCheckpoints();
     targets.forEach(target => drawTarget(target, time));
-    projectiles.forEach(projectile => drawShuriken(projectile.x - cameraX, projectile.y, projectile.rotation, 9));
+    projectiles.forEach(projectile =>
+      drawKunai(
+        projectile.x - cameraX,
+        projectile.y,
+        projectile.rotation,
+        1,
+        true,
+        Math.floor(projectile.travelled / 12)
+      )
+    );
     particles.forEach(particle => {
       const x = particle.x - cameraX;
       if (x >= -10 && x <= W + 10) pixelRect(x, particle.y, particle.size, particle.size, particle.color);
@@ -610,9 +782,9 @@
     aim = pointerPosition(event);
     pointerAiming = true;
     canvas.focus({ preventScroll: true });
-    fireShuriken(aim);
+    fireKunai(aim);
   });
-  throwButton.addEventListener("click", () => fireShuriken(nextTargetAim()));
+  throwButton.addEventListener("click", () => fireKunai(nextTargetAim()));
   resetButton.addEventListener("click", () => {
     unlocked.clear();
     targets.forEach(target => { target.broken = false; });
@@ -624,6 +796,7 @@
     player.vy = 0;
     player.grounded = true;
     player.jumps = 0;
+    player.throwTimer = 0;
     respawnPoint = { x: player.x, feetY: player.feetY };
     cameraX = 0;
     discoveryTitle.textContent = "Meet the maker";

@@ -5,14 +5,14 @@ A three-page portfolio for Farid Tahmazli, a student at ADA University taking Pr
 ## Pages
 
 - `index.html` — Introduction, profile avatar, and links to About and Projects.
-- `about.html` — Education, skills, activities, and the shuriken target game.
+- `about.html` — Education, skills, activities, and the kunai target game.
 - `projects.html` — Three projects with illustrations and playable YouTube modals.
 
 ## About game
 
-Guide the small, black-suited orange ninja cat through a scrolling pixel-art parkour course. Move with A/D or the left/right arrows, jump or double-jump with W, Up, or Space, fast-fall with S or Down, and aim and throw shurikens by clicking or tapping. Reach raised perches to hit the targets; falling returns the cat to its last safe platform without losing discovery progress. Each target hit animates a discovery banner over the game and updates the saved detail panel below. Replay starts the course over. All About details remain visible on the page even if the visitor does not play.
+Guide the black-suited, orange-striped ninja cat through a scrolling pixel-art parkour course. Move with A/D or the left/right arrows, jump or double-jump with W, Up, or Space, fast-fall with S or Down, and aim and throw compact kunai by clicking or tapping. Reach raised perches to hit the targets; falling returns the cat to its last safe platform without losing discovery progress. Each target hit animates a discovery banner over the game and updates the saved detail panel below. Replay starts the course over. All About details remain visible on the page even if the visitor does not play.
 
-The game and all page backgrounds use the local `assets/images/pixel-hills.svg` artwork. The canvas renders at a low internal resolution and scales with nearest-neighbor sampling for crisp block-shaped scenery, platforms, character sprites, targets, and shatter effects. The in-game camera follows the cat across a multi-screen map with gaps, ledges, and checkpoints.
+The game and all page backgrounds use the local `assets/images/pixel-hills.svg` artwork. The game uses a full-resolution canvas backing store, integer-snapped pixel blocks, and nearest-neighbor display scaling for crisp scenery, platforms, character sprites, targets, and shatter effects. The in-game camera follows the cat across a multi-screen map with gaps, ledges, and checkpoints.
 
 ## Projects
 
