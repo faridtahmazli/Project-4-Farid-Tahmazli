@@ -15,7 +15,7 @@
       <div class="nav-links" id="nav-links">
         <a href="index.html">Home</a>
         <a href="about.html">About</a>
-        <a href="projects.html" class="active">Projects</a>
+        <a href="projects.html" class="active" aria-current="page">Projects</a>
       </div>
     </nav>
   </header>
@@ -25,28 +25,90 @@
       <h1>Projects &amp; activities</h1>
       <p>Three hands-on projects from Group 28's Principles of Information Systems 1 coursework at ADA University.</p>
     </section>
-    <section class="project-grid">
-      <article class="project-card">
-        <div class="project-visual"><img src="assets/images/logic-gates.svg" alt="Illustration of NOT and AND logic gates on a breadboard"></div>
-        <div class="project-card-body"><div class="project-number">01</div><p class="project-type">Logic and electronics</p><h2>Project 1: Constructing Logic Gates</h2><p>I built and tested NOT, AND, and OR logic gates on a breadboard using push buttons, resistors, transistors, and LEDs. The project made input states and output behavior easier to see in practice.</p><button class="video-trigger" type="button" data-video="https://www.youtube.com/embed/xlB8bjCHlRU?start=39&amp;rel=0" data-fallback="https://www.youtube.com/watch?v=xlB8bjCHlRU&amp;t=39s" data-title="Project 1: Constructing Logic Gates">▶ Watch project video</button></div>
-      </article>
-      <article class="project-card">
-        <div class="project-visual"><img src="assets/images/hour-of-code.svg" alt="Illustration for the Hour of Code and Hour of AI school visit"></div>
-        <div class="project-card-body"><div class="project-number">02</div><p class="project-type">Hour of Code &amp; Hour of AI</p><h2>Project 2: Hour of Code &amp; Hour of AI</h2><p>With Group 28, I visited Ağdam District Secondary School No. 102 to introduce students to basic coding, simple algorithms, and AI in an approachable, hands-on way. We used short activities so everyone could try the ideas directly.</p><button class="video-trigger" type="button" data-video="https://www.youtube.com/embed/fPgjDA2SlWQ?start=5&amp;rel=0" data-fallback="https://www.youtube.com/watch?v=fPgjDA2SlWQ&amp;t=5s" data-title="Project 2: Hour of Code &amp; Hour of AI">▶ Watch project video</button></div>
-      </article>
-      <article class="project-card">
-        <div class="project-visual"><img src="assets/images/robotics.svg" alt="Illustration of a line-following robot"></div>
-        <div class="project-card-body"><div class="project-number">03</div><p class="project-type">Hardware and robotics</p><h2>Project 3: Robotics</h2><p>For Group 28's line-following robot project, we calibrated a color sensor for black/white edge thresholds, used proportional steering with KP, limited maximum turns, added an emergency stop, and ran the control loop at about 100 Hz.</p><button class="video-trigger" type="button" data-video="https://www.youtube.com/embed/bM6X9_57TtU?rel=0" data-fallback="https://www.youtube.com/watch?v=bM6X9_57TtU" data-title="Project 3: Robotics">▶ Watch project video</button></div>
-      </article>
+    <div class="project-switcher" role="group" aria-label="Choose a project">
+      <button id="project-tab-1" type="button" data-project-target="project-panel-1" aria-controls="project-panel-1" aria-pressed="true">Logic Gates</button>
+      <button id="project-tab-2" type="button" data-project-target="project-panel-2" aria-controls="project-panel-2" aria-pressed="false">Hour of Code</button>
+      <button id="project-tab-3" type="button" data-project-target="project-panel-3" aria-controls="project-panel-3" aria-pressed="false">Robotics</button>
+    </div>
+    <section class="project-panel" id="project-panel-1" aria-labelledby="project-tab-1">
+      <div class="project-grid">
+        <article class="project-card">
+          <div class="project-visual"><img src="assets/images/logic-gates.svg" alt="Illustration of NOT, AND, and OR logic gates on a breadboard"></div>
+          <div class="project-card-body">
+            <div class="project-number">01</div>
+            <p class="project-type">Logic and electronics</p>
+            <h2>Project 1: Constructing Logic Gates</h2>
+            <p>I built and tested NOT, AND, and OR logic gates on a breadboard using push buttons, resistors, transistors, and LEDs. The project made input states and output behavior easier to see in practice.</p>
+            <section class="logic-gates-lab" aria-labelledby="logic-lab-title">
+              <div class="logic-lab-heading">
+                <h3 id="logic-lab-title">Logic Gates Lab</h3>
+                <p>Toggle inputs A and B to see how each gate changes its output.</p>
+              </div>
+              <div class="gate-lab-layout">
+                <div class="gate-workbench">
+                  <div class="gate-summary">
+                    <p class="project-type">Selected gate</p>
+                    <h4 id="gate-title">AND gate</h4>
+                    <p id="gate-description">An AND gate outputs 1 only when both inputs are 1.</p>
+                    <p class="gate-rule"><strong>Logic rule:</strong> <code id="gate-rule">Y = A AND B</code></p>
+                  </div>
+                  <div class="gate-inputs" aria-label="Gate inputs">
+                    <button class="gate-input" type="button" data-gate-input="A" aria-pressed="false" aria-label="Input A is 0. Toggle input.">
+                      <span>Input A</span><strong id="input-a-value">0</strong>
+                    </button>
+                    <button class="gate-input" type="button" data-gate-input="B" aria-pressed="false" aria-label="Input B is 0. Toggle input.">
+                      <span>Input B</span><strong id="input-b-value">0</strong>
+                    </button>
+                  </div>
+                  <div class="gate-output">
+                    <strong>Live output Y</strong>
+                    <output id="gate-output" aria-live="polite">0</output>
+                  </div>
+                  <p class="gate-explanation" id="gate-explanation" role="status" aria-live="polite">With A=0 and B=0, the AND gate outputs 0. Both inputs must be 1 for an AND gate to output 1.</p>
+                </div>
+                <aside class="gate-selector" aria-label="Gate selector">
+                  <p class="gate-selector-title">Inspect a gate</p>
+                  <button type="button" data-gate="NOT" aria-pressed="false">NOT</button>
+                  <button type="button" data-gate="AND" aria-pressed="true">AND</button>
+                  <button type="button" data-gate="OR" aria-pressed="false">OR</button>
+                </aside>
+              </div>
+            </section>
+            <button class="video-trigger" type="button" data-video="https://www.youtube.com/embed/xlB8bjCHlRU?start=39&amp;rel=0" data-fallback="https://www.youtube.com/watch?v=xlB8bjCHlRU&amp;t=39s" data-title="Project 1: Constructing Logic Gates">▶ Watch project video</button>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="project-panel" id="project-panel-2" aria-labelledby="project-tab-2" hidden>
+      <div class="project-grid">
+        <article class="project-card">
+          <div class="project-visual"><img src="assets/images/hour-of-code.svg" alt="Illustration for the Hour of Code and Hour of AI school visit"></div>
+          <div class="project-card-body"><div class="project-number">02</div><p class="project-type">Hour of Code &amp; Hour of AI</p><h2>Project 2: Hour of Code &amp; Hour of AI</h2><p>With Group 28, I visited Ağdam District Secondary School No. 102 to introduce students to basic coding, simple algorithms, and AI in an approachable, hands-on way. We used short activities so everyone could try the ideas directly.</p><button class="video-trigger" type="button" data-video="https://www.youtube.com/embed/fPgjDA2SlWQ?start=5&amp;rel=0" data-fallback="https://www.youtube.com/watch?v=fPgjDA2SlWQ&amp;t=5s" data-title="Project 2: Hour of Code &amp; Hour of AI">▶ Watch project video</button></div>
+        </article>
+      </div>
+    </section>
+    <section class="project-panel" id="project-panel-3" aria-labelledby="project-tab-3" hidden>
+      <div class="project-grid">
+        <article class="project-card">
+          <div class="project-visual"><img src="assets/images/robotics.svg" alt="Illustration of a line-following robot"></div>
+          <div class="project-card-body"><div class="project-number">03</div><p class="project-type">Hardware and robotics</p><h2>Project 3: Robotics</h2><p>For Group 28's line-following robot project, we calibrated a color sensor for black/white edge thresholds, used proportional steering with KP, limited maximum turns, added an emergency stop, and ran the control loop at about 100 Hz.</p><button class="video-trigger" type="button" data-video="https://www.youtube.com/embed/bM6X9_57TtU?rel=0" data-fallback="https://www.youtube.com/watch?v=bM6X9_57TtU" data-title="Project 3: Robotics">▶ Watch project video</button></div>
+        </article>
+      </div>
     </section>
   </main>
   <footer class="site-footer">
-    <p>© 2026 Farid Tahmazli</p>
+    <p>© 2026 Farid Tahmazli · ADA University</p>
+    <nav class="footer-links" aria-label="Footer navigation">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="projects.html" class="active" aria-current="page">Projects</a>
+    </nav>
     <a class="github-link" href="https://github.com/faridtahmazli/Project-4-Farid-Tahmazli" target="_blank" rel="noreferrer" aria-label="GitHub repository">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.23c-3.22.7-3.9-1.37-3.9-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.77 2.71 1.26 3.37.96.1-.75.41-1.26.74-1.55-2.57-.29-5.27-1.28-5.27-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.16 1.19A10.98 10.98 0 0 1 12 6.1c.98 0 1.95.13 2.87.39 2.19-1.5 3.15-1.19 3.15-1.19.64 1.59.24 2.77.12 3.06.74.81 1.19 1.84 1.19 3.1 0 4.42-2.71 5.39-5.29 5.68.42.36.79 1.07.79 2.16v3.2c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>
       GitHub
     </a>
   </footer>
   <script src="js/main.js"></script>
+  <script src="js/projects.js"></script>
 </body>
 </html>

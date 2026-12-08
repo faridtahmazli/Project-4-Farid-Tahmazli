@@ -110,8 +110,12 @@
   const distanceLabel = document.getElementById("game-distance");
   const resetButton = document.getElementById("ninja-reset");
   const throwButton = document.getElementById("throw-kunai");
+  const soundToggle = document.getElementById("sound-toggle");
+  const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
   const validIds = new Set(facts.map(fact => fact.id));
   let unlocked = new Set();
+  let audioContext = null;
+  let soundEnabled = true;
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
     if (Array.isArray(saved)) unlocked = new Set(saved.filter(id => validIds.has(id)));
@@ -144,6 +148,89 @@
   function clamp(value, min, max) {
     return Math.max(min, Math.min(max, value));
   }
+
+  function showAudioUnavailable() {
+    soundToggle.disabled = true;
+    soundToggle.textContent = "Sound unavailable";
+    soundToggle.setAttribute("aria-label", "Game audio unavailable in this browser");
+    soundToggle.setAttribute("aria-pressed", "false");
+  }
+
+  function unlockAudio() {
+    if (!AudioContextConstructor) {
+      showAudioUnavailable();
+      return;
+    }
+
+    if (!audioContext) {
+      try {
+        audioContext = new AudioContextConstructor();
+      } catch (error) {
+        showAudioUnavailable();
+        return;
+      }
+    }
+
+    if (audioContext.state === "suspended") {
+      audioContext.resume().catch(showAudioUnavailable);
+    }
+  }
+
+  function scheduleTone(startFrequency, endFrequency, duration, waveform, volume, delay = 0) {
+    if (!soundEnabled) return;
+    if (!audioContext) unlockAudio();
+    if (!audioContext) return;
+
+    const context = audioContext;
+    const play = () => {
+      if (!soundEnabled || context.state !== "running") return;
+
+      const start = context.currentTime + delay;
+      const oscillator = context.createOscillator();
+      const envelope = context.createGain();
+      oscillator.type = waveform;
+      oscillator.frequency.setValueAtTime(startFrequency, start);
+      oscillator.frequency.exponentialRampToValueAtTime(endFrequency, start + duration);
+      envelope.gain.setValueAtTime(0.0001, start);
+      envelope.gain.linearRampToValueAtTime(volume, start + 0.006);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      oscillator.connect(envelope);
+      envelope.connect(context.destination);
+      oscillator.start(start);
+      oscillator.stop(start + duration + 0.01);
+    };
+
+    if (context.state === "running") {
+      play();
+    } else {
+      context.resume().then(play).catch(showAudioUnavailable);
+    }
+  }
+
+  function playJumpSound(isDoubleJump) {
+    scheduleTone(isDoubleJump ? 440 : 280, isDoubleJump ? 1050 : 760, 0.13, "square", 0.035);
+  }
+
+  function playTargetSound() {
+    scheduleTone(190, 75, 0.11, "square", 0.045);
+    scheduleTone(720, 1280, 0.17, "square", 0.035, 0.07);
+    scheduleTone(980, 1480, 0.12, "triangle", 0.025, 0.2);
+  }
+
+  function playThrowSound() {
+    scheduleTone(520, 160, 0.055, "sawtooth", 0.009);
+  }
+
+  document.addEventListener("pointerdown", unlockAudio, { capture: true, once: true });
+  document.addEventListener("keydown", unlockAudio, { capture: true, once: true });
+
+  soundToggle.addEventListener("click", () => {
+    soundEnabled = !soundEnabled;
+    soundToggle.textContent = `Sound: ${soundEnabled ? "On" : "Off"}`;
+    soundToggle.setAttribute("aria-pressed", String(soundEnabled));
+    soundToggle.setAttribute("aria-label", soundEnabled ? "Mute game sounds" : "Unmute game sounds");
+    if (soundEnabled) unlockAudio();
+  });
 
   function saveProgress() {
     try {
@@ -482,6 +569,7 @@
   function revealFact(target) {
     unlocked.add(target.id);
     target.broken = true;
+    playTargetSound();
     saveProgress();
     updateProgress();
     feedback.textContent = `Target broken! New discovery: ${target.title}`;
@@ -502,6 +590,7 @@
     }
     player.facing = facing;
     player.throwTimer = 0.24;
+    playThrowSound();
     projectiles.push({
       x: start.x,
       y: start.y,
@@ -535,6 +624,7 @@
 
   function jump() {
     if (player.jumps >= 2) return;
+    playJumpSound(player.jumps === 1);
     player.vy = player.jumps === 0 ? -610 : -550;
     player.grounded = false;
     player.jumps += 1;
