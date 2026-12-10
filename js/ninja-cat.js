@@ -32,28 +32,28 @@
   const facts = [
     {
       id: "background",
-      title: "Education at ADA University",
-      text: "I study at ADA University, taking Principles of Information Systems 1 (SITE 1101) and exploring how information systems connect people, software, and technology."
+      title: "Education",
+      text: "I study Computer Engineering at ADA University, taking Principles of Information Systems 1 (SITE 1101), and I am eager to explore how hardware, software, and people come together to solve real-world problems."
     },
     {
       id: "studies",
       title: "Studies & skills",
-      text: "My coursework covers computing fundamentals, mathematics and logic, binary systems, breadboard electronics, C and Python programming, and web development."
+      text: "Through my coursework, I’m building a strong foundation across computing fundamentals, mathematics and logic, binary systems, breadboard electronics, robotics, C and Python programming, and web development—learning by actually wiring, coding, and testing things myself."
     },
     {
       id: "robotics",
-      title: "Robotics & sensors",
-      text: "Line-following robot work includes color-sensor calibration, threshold calculation, proportional (KP) control, maximum turn limits, and an emergency stop."
+      title: "Curiosity & Goals",
+      text: "In the future, I want to develop my skills in nanotechnology, AI engineering, and cybersecurity, combining my Computer Engineering foundation with emerging technologies that make systems smarter and safer."
     },
     {
       id: "strengths",
       title: "How I work",
-      text: "I enjoy breaking a challenge into clear steps, testing solutions carefully, learning from evidence, and communicating technical ideas with a team."
+      text: "I always approach my work in a planned and organized way, breaking goals down step by step so nothing gets missed—and I love bringing my own skills and personal touch into everything I build."
     },
     {
       id: "activities",
       title: "Activities & interests",
-      text: "Alongside coursework, I take part in practical engineering projects and technology outreach, including Hour of Code and Hour of AI at Ağdam District Secondary School No. 102."
+      text: "I genuinely enjoy connecting with people and taking part in volunteering programs—including my experience as a Formula 1 volunteer—where I can collaborate and contribute. Alongside that, I make a constant effort to stay curious and learn about new developments in my field that will help me grow in the years ahead."
     }
   ];
 
@@ -423,6 +423,48 @@
         pixelRect(screenX, platform.y, platform.w, H - platform.y, "#75492f");
         pixelRect(screenX, platform.y, platform.w, 13, "#2c7449");
         pixelRect(screenX, platform.y + 13, platform.w, 7, "#b88143");
+
+        const cavityStart = platform.x;
+        const cavityEnd = platform.x + platform.w;
+        platforms.forEach(floatingPlatform => {
+          if (floatingPlatform.ground) return;
+          const overlapStart = Math.max(cavityStart, floatingPlatform.x);
+          const overlapEnd = Math.min(cavityEnd, floatingPlatform.x + floatingPlatform.w);
+          if (overlapEnd <= overlapStart) return;
+
+          const cavityScreenX = overlapStart - cameraX;
+          const cavityWidth = overlapEnd - overlapStart;
+          const cavityY = platform.y;
+          const cavityDepth = floatingPlatform.h + 7;
+          const taper = Math.max(4, Math.floor(cavityWidth * 0.08));
+
+          pixelRect(cavityScreenX, cavityY - 3, cavityWidth, 3, "#365f3c");
+          pixelRect(cavityScreenX + 3, cavityY, cavityWidth - 6, 5, "#4a342b");
+          pixelRect(cavityScreenX + taper, cavityY + 5, cavityWidth - taper * 2, 5, "#352923");
+          pixelRect(cavityScreenX + taper * 2, cavityY + 10, cavityWidth - taper * 4, 5, "#2f2823");
+          pixelRect(cavityScreenX + taper * 3, cavityY + 15, cavityWidth - taper * 6, 5, "#25211e");
+
+          const remainingDepth = Math.max(5, cavityDepth - 20);
+          pixelRect(
+            cavityScreenX + taper * 3,
+            cavityY + 20,
+            Math.max(5, cavityWidth - taper * 6),
+            remainingDepth,
+            "#25211e"
+          );
+
+          pixelRect(cavityScreenX + 2, cavityY + 2, 5, 9, "#603f31");
+          pixelRect(cavityScreenX + cavityWidth - 7, cavityY + 2, 5, 9, "#603f31");
+          pixelRect(cavityScreenX + taper, cavityY + 7, 4, 7, "#704b37");
+          pixelRect(cavityScreenX + cavityWidth - taper - 4, cavityY + 7, 4, 7, "#704b37");
+          pixelRect(cavityScreenX + 7, cavityY + 2, 8, 3, "#b17b4d");
+          pixelRect(cavityScreenX + cavityWidth - 15, cavityY + 2, 8, 3, "#b17b4d");
+
+          const floorY = cavityY + cavityDepth;
+          pixelRect(cavityScreenX + taper * 2, floorY - 4, Math.max(6, cavityWidth - taper * 4), 4, "#49362e");
+          pixelRect(cavityScreenX + taper * 3, floorY - 2, Math.max(4, cavityWidth - taper * 6), 3, "#5e4434");
+        });
+
         for (let x = 0; x < platform.w; x += 32) {
           for (let y = platform.y + 22; y < H; y += 24) {
             const shade = ((Math.floor((platform.x + x) / 32) + Math.floor(y / 24)) % 2) === 0
@@ -435,13 +477,29 @@
           pixelRect(screenX + x, platform.y + 13, Math.min(30, platform.w - x), 2, "#c49251");
         }
       } else {
-        pixelRect(screenX + 5, platform.y + platform.h, platform.w, 7, "rgba(38,34,32,.35)");
-        pixelRect(screenX, platform.y, platform.w, platform.h, "#68452f");
-        pixelRect(screenX, platform.y, platform.w, 5, "#443a30");
-        pixelRect(screenX + 3, platform.y + 2, platform.w - 6, 3, "#e0aa5b");
-        pixelRect(screenX + 7, platform.y + 8, Math.max(0, platform.w - 14), 3, "#976540");
-        for (let x = 20; x < platform.w; x += 36) {
-          pixelRect(screenX + x, platform.y + 7, 3, 3, "#3d332d");
+        pixelRect(screenX + 5, platform.y + platform.h, platform.w - 10, 7, "rgba(38,34,32,.35)");
+
+        pixelRect(screenX + 4, platform.y + 3, platform.w - 8, 6, "#443a30");
+        pixelRect(screenX, platform.y, platform.w, 6, "#3f5e37");
+        pixelRect(screenX + 2, platform.y - 3, platform.w - 4, 5, "#65a83f");
+        pixelRect(screenX + 8, platform.y - 5, Math.max(0, platform.w - 16), 3, "#91c64b");
+        pixelRect(screenX + 14, platform.y - 7, Math.max(0, platform.w - 28), 2, "#b5d95e");
+
+        pixelRect(screenX + 3, platform.y + 6, platform.w - 6, 5, "#9a6942");
+        pixelRect(screenX + 7, platform.y + 11, platform.w - 14, 5, "#815236");
+        pixelRect(screenX + 11, platform.y + 16, platform.w - 22, Math.max(0, platform.h - 10), "#6b4735");
+
+        const taper = Math.max(4, Math.floor(platform.w * 0.08));
+        pixelRect(screenX + taper, platform.y + platform.h - 4, platform.w - taper * 2, 6, "#5a3d31");
+        pixelRect(screenX + taper * 2, platform.y + platform.h + 2, platform.w - taper * 4, 5, "#49362e");
+        pixelRect(screenX + taper * 3, platform.y + platform.h + 7, platform.w - taper * 6, 4, "#3f3029");
+
+        for (let x = 12; x < platform.w - 8; x += 24) {
+          const chip = ((Math.floor(platform.x + x) + Math.floor(platform.y)) % 3);
+          pixelRect(screenX + x, platform.y + 12 + (chip * 2), 5, 3, chip === 0 ? "#a87548" : "#604232");
+          if (x + 13 < platform.w) {
+            pixelRect(screenX + x + 13, platform.y + 16 + ((chip + 1) % 3) * 3, 3, 2, "#b17b4d");
+          }
         }
       }
     }
