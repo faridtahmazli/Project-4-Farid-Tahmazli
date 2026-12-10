@@ -13,8 +13,9 @@
   const KUNAI_SPEED = 1500;
   const KUNAI_LIFETIME = 1.8;
   const TARGET_HIT_RADIUS = 44;
-  const PLAYER_HALF_WIDTH = 12;
-  const PLAYER_HEIGHT = 82;
+  const CAT_SCALE = 0.64;
+  const PLAYER_HALF_WIDTH = 8;
+  const PLAYER_HEIGHT = 68;
   const COURSE_START_X = 82;
   const COURSE_LENGTH_METERS = 300;
   const STORAGE_KEY = "farid-ninja-cat-facts-v2";
@@ -144,6 +145,14 @@
   let cooldown = 0;
   let popupTimeout = 0;
   let previousTime = 0;
+  let fallSoundTriggered = false;
+  const birds = [
+    { x: 160, y: 76, frame: 0, speedX: 0.95, speedY: 3.5, flapTimer: 0, wingFrameIndex: 0, phase: 0.2 },
+    { x: 350, y: 118, frame: 0, speedX: 1.25, speedY: 4.5, flapTimer: 0, wingFrameIndex: 1, phase: 1.4 },
+    { x: 540, y: 92, frame: 0, speedX: 1.05, speedY: 3.2, flapTimer: 0, wingFrameIndex: 2, phase: 2.6 },
+    { x: 720, y: 145, frame: 0, speedX: 1.45, speedY: 5.0, flapTimer: 0, wingFrameIndex: 3, phase: 3.8 },
+    { x: 880, y: 108, frame: 0, speedX: 1.15, speedY: 3.8, flapTimer: 0, wingFrameIndex: 4, phase: 5.0 }
+  ];
 
   function clamp(value, min, max) {
     return Math.max(min, Math.min(max, value));
@@ -221,6 +230,11 @@
     scheduleTone(520, 160, 0.055, "sawtooth", 0.009);
   }
 
+  function playFallSound() {
+    scheduleTone(210, 72, 0.28, "sawtooth", 0.035);
+    scheduleTone(86, 48, 0.16, "square", 0.025, 0.12);
+  }
+
   document.addEventListener("pointerdown", unlockAudio, { capture: true, once: true });
   document.addEventListener("keydown", unlockAudio, { capture: true, once: true });
 
@@ -282,6 +296,122 @@
     pixelRect(76 + shimmer * 24, 188, 5, 5, "#fff0bc");
     pixelRect(690 - shimmer * 17, 214, 4, 4, "#ffe7a0");
     pixelRect(0, 0, W, 4, "rgba(10,32,28,.2)");
+  }
+
+  function wrapAmbient(value, width) {
+    return ((value % width) + width) % width;
+  }
+
+  function updateBirds(dt) {
+    birds.forEach((bird, index) => {
+      bird.x -= bird.speedX * dt * 60;
+      bird.flapTimer += dt;
+      if (bird.flapTimer >= 0.09 + index * 0.008) {
+        bird.flapTimer = 0;
+        bird.wingFrameIndex = (bird.wingFrameIndex + 1) % 6;
+      }
+
+      if (bird.x < -18) {
+        bird.x = W + 14 + index * 22;
+        bird.y = 48 + ((index * 31 + Math.floor(Math.random() * 70)) % 144);
+        bird.speedX = 0.8 + Math.random() * 0.7;
+      }
+    });
+  }
+
+  function drawBirds(time) {
+    const wingFrames = [
+      { left: [[-5, -6, 4, 3], [-9, -9, 4, 3]], right: [[3, -7, 4, 3], [7, -10, 4, 3]] },
+      { left: [[-5, -4, 4, 3], [-9, -7, 4, 3]], right: [[3, -5, 4, 3], [7, -8, 4, 3]] },
+      { left: [[-5, -2, 5, 3], [-9, -4, 5, 3]], right: [[3, -3, 5, 3], [7, -5, 5, 3]] },
+      { left: [[-5, 0, 5, 3], [-9, -1, 5, 3]], right: [[3, -1, 5, 3], [7, -2, 5, 3]] },
+      { left: [[-5, 2, 5, 3], [-9, 3, 5, 3]], right: [[3, 1, 5, 3], [7, 2, 5, 3]] },
+      { left: [[-5, 4, 5, 3], [-9, 6, 5, 3]], right: [[3, 3, 5, 3], [7, 5, 5, 3]] }
+    ];
+
+    ctx.save();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "#111111";
+
+    birds.forEach(bird => {
+      const x = Math.round(bird.x);
+      const y = Math.round(clamp(
+        bird.y + Math.sin(time * 0.0025 + bird.phase) * 2.5,
+        48,
+        192
+      ));
+
+      ctx.fillRect(x - 3, y - 2, 8, 5);
+      ctx.fillRect(x + 5, y - 3, 5, 4);
+      ctx.fillRect(x + 10, y - 2, 3, 2);
+      ctx.fillRect(x + 13, y - 1, 2, 1);
+      ctx.fillRect(x - 6, y - 1, 3, 3);
+      ctx.fillRect(x - 9, y - 3, 3, 2);
+      ctx.fillRect(x - 10, y - 1, 2, 2);
+
+      const wings = wingFrames[bird.wingFrameIndex];
+      wings.left.forEach(([dx, dy, width, height]) => ctx.fillRect(x + dx, y + dy, width, height));
+      wings.right.forEach(([dx, dy, width, height]) => ctx.fillRect(x + dx, y + dy, width, height));
+    });
+
+    ctx.restore();
+  }
+
+  function drawAmbientDetails(time) {
+    const seconds = time * 0.001;
+
+    const cloudLayers = [
+      { baseX: 110, y: 58, speed: 4, parallax: 0.04, color: "#b9d7d0" },
+      { baseX: 530, y: 92, speed: 6, parallax: 0.08, color: "#c7ded5" },
+      { baseX: 760, y: 48, speed: 9, parallax: 0.12, color: "#aacbc4" }
+    ];
+
+    cloudLayers.forEach((cloud, layerIndex) => {
+      const span = W + 220;
+      const x = Math.round(wrapAmbient(
+        cloud.baseX + seconds * cloud.speed - cameraX * cloud.parallax,
+        span
+      ) - 110);
+      const y = cloud.y + (layerIndex === 1 ? Math.round(Math.sin(seconds * 0.25) * 2) : 0);
+      const scale = layerIndex === 0 ? 1 : layerIndex === 1 ? 0.82 : 0.68;
+      const roundedTop = color => pixelRect(x, y + 9, 68 * scale, 12 * scale, color);
+      roundedTop(cloud.color);
+      pixelRect(x + 8 * scale, y + 5, 20 * scale, 16 * scale, cloud.color);
+      pixelRect(x + 25 * scale, y, 24 * scale, 21 * scale, cloud.color);
+      pixelRect(x + 46 * scale, y + 5, 18 * scale, 16 * scale, cloud.color);
+      pixelRect(x + 59 * scale, y + 10, 13 * scale, 11 * scale, cloud.color);
+      pixelRect(x + 5 * scale, y + 20, 48 * scale, 4 * scale, "#92b4ac");
+      pixelRect(x + 22 * scale, y + 14, 24 * scale, 6 * scale, "#d0dfd8");
+      pixelRect(x + 29 * scale, y + 12, 11 * scale, 3 * scale, "#e1eadf");
+    });
+
+    for (let index = 0; index < 8; index += 1) {
+      const leafSpan = W + 180;
+      const x = Math.round(wrapAmbient(
+        50 + index * 137 + seconds * (7 + index % 3) - cameraX * 0.16,
+        leafSpan
+      ) - 90);
+      const y = 185 + (index * 23) % 145 +
+        Math.round(Math.sin(seconds * 1.1 + index * 1.7) * 7);
+      const leafColor = index % 3 === 0 ? "#7ba85a" : index % 3 === 1 ? "#a89e56" : "#5f8e58";
+      pixelRect(x, y, 5, 3, leafColor);
+      pixelRect(x + 3, y + 3, 3, 3, "#3f7548");
+    }
+
+    for (let index = 0; index < 6; index += 1) {
+      const glowSpan = W + 100;
+      const x = Math.round(wrapAmbient(
+        118 + index * 159 - cameraX * 0.08 + seconds * (2 + index % 2),
+        glowSpan
+      ) - 50);
+      const y = 150 + (index * 31) % 170 +
+        Math.round(Math.sin(seconds * 0.7 + index * 2.1) * 5);
+      const pulse = Math.round((Math.sin(seconds * 1.3 + index) + 1) * 1.5);
+      if (pulse > 0) {
+        pixelRect(x, y, 3, 3, pulse === 2 ? "#ffe7a0" : "#d9bb6d");
+      }
+    }
+
   }
 
   function drawPlatforms() {
@@ -398,10 +528,10 @@
     const lean = throwing ? 4 : running ? 2 : jumping ? 1 : 0;
 
     ctx.fillStyle = "rgba(21,42,37,.34)";
-    ctx.fillRect(Math.round(x - 20), Math.round(foot + 4), 40, 5);
+    ctx.fillRect(Math.round(x - 13), Math.round(foot + 4), 26, 5);
     ctx.save();
     ctx.translate(Math.round(x + lean), Math.round(foot - bob - (jumping ? 2 : 0)));
-    ctx.scale(player.facing, 1);
+    ctx.scale(player.facing * CAT_SCALE, CAT_SCALE);
 
     pixelRect(-20, -39 + tailWave, 15, 11, "#171820");
     pixelRect(-30, -47 + tailWave, 15, 11, "#171820");
@@ -580,7 +710,7 @@
   function fireKunai(point) {
     if (cooldown > 0 || !point) return;
     const facing = point.x >= player.x ? 1 : -1;
-    const start = { x: player.x + facing * 42, y: player.feetY - 50 };
+    const start = { x: player.x + facing * 27, y: player.feetY - 32 };
     const dx = point.x - start.x;
     const dy = point.y - start.y;
     const distance = Math.max(1, Math.hypot(dx, dy));
@@ -616,6 +746,7 @@
     player.vy = 0;
     player.grounded = true;
     player.jumps = 0;
+    fallSoundTriggered = false;
     const checkpointX = platform.ground
       ? clamp(player.x, platform.x + 34, platform.x + platform.w - 34)
       : clamp(player.x, platform.x + 24, platform.x + platform.w - 24);
@@ -738,6 +869,10 @@
     resolveVerticalMovement(previousFeet, verticalDelta);
 
     if (player.feetY > H + 100) {
+      if (!fallSoundTriggered) {
+        playFallSound();
+        fallSoundTriggered = true;
+      }
       makeBurst(player.x, player.feetY, 12);
       player.x = respawnPoint.x;
       player.feetY = respawnPoint.feetY;
@@ -746,6 +881,7 @@
       player.grounded = true;
       player.jumps = 0;
       player.throwTimer = 0;
+      fallSoundTriggered = false;
       projectiles = [];
       feedback.textContent = "Missed a ledge — safely respawned at your last platform.";
     }
@@ -831,6 +967,8 @@
   function draw(time) {
     ctx.clearRect(0, 0, W, H);
     drawBackground(time);
+    drawAmbientDetails(time);
+    drawBirds(time);
     drawPlatforms();
     drawCheckpoints();
     targets.forEach(target => drawTarget(target, time));
@@ -839,7 +977,7 @@
         projectile.x - cameraX,
         projectile.y,
         projectile.rotation,
-        1,
+        CAT_SCALE,
         true,
         Math.floor(projectile.travelled / 12)
       )
@@ -857,6 +995,7 @@
   function loop(time) {
     const dt = previousTime ? Math.min((time - previousTime) / 1000, 0.035) : 0;
     previousTime = time;
+    updateBirds(dt);
     update(dt);
     updateHud();
     draw(time);
@@ -887,6 +1026,7 @@
     player.grounded = true;
     player.jumps = 0;
     player.throwTimer = 0;
+    fallSoundTriggered = false;
     respawnPoint = { x: player.x, feetY: player.feetY };
     cameraX = 0;
     discoveryTitle.textContent = "Meet the maker";
