@@ -33,7 +33,7 @@
     {
       id: "background",
       title: "Education",
-      text: "I study Computer Engineering at ADA University, taking Principles of Information Systems 1 (SITE 1101), and I am eager to explore how hardware, software, and people come together to solve real-world problems."
+      text: "I am a graduate of Zengi (289 No) Lyceum who entered university with a 1510 SAT and a 125 Duolingo score, and I currently study Computer Engineering at ADA University, taking Principles of Information Systems 1 (SITE 1101), eager to explore how hardware, software, and people come together to solve real-world problems."
     },
     {
       id: "studies",
@@ -79,11 +79,11 @@
 
   const targets = facts.map((fact, index) => {
     const positions = [
-      { x: 550, y: 145 },
-      { x: 1010, y: 125 },
-      { x: 1600, y: 145 },
-      { x: 2200, y: 120 },
-      { x: 2800, y: 135 }
+      { x: 550, y: 145, perchIndex: 7 },
+      { x: 1010, y: 125, perchIndex: 9 },
+      { x: 1600, y: 145, perchIndex: 11 },
+      { x: 2200, y: 120, perchIndex: 13 },
+      { x: 2800, y: 135, perchIndex: 15 }
     ];
     return {
       ...fact,
@@ -94,6 +94,25 @@
     };
   });
   const COURSE_END_X = targets[targets.length - 1].x;
+
+  function canReachTarget(target) {
+    if (!target || target.broken || !player.grounded) return false;
+    const perch = platforms[target.perchIndex];
+    if (!perch) return false;
+    const standingOnPerch =
+      player.feetY >= perch.y - 2 &&
+      player.feetY <= perch.y + 2 &&
+      player.x + PLAYER_HALF_WIDTH >= perch.x - 32 &&
+      player.x - PLAYER_HALF_WIDTH <= perch.x + perch.w + 32;
+    const nearbyPerch =
+      player.feetY >= perch.y - 22 &&
+      player.feetY <= perch.y + 12 &&
+      player.x >= perch.x - 48 &&
+      player.x <= perch.x + perch.w + 48;
+    if (!standingOnPerch && !nearbyPerch) return false;
+    return Math.abs(player.x - target.x) <= 210 &&
+      Math.abs((player.feetY - PLAYER_HEIGHT * 0.45) - target.y) <= 180;
+  }
 
   const checkpoints = [80, 600, 1200, 1800, 2400, 3000, 3470];
   const factCards = new Map(
@@ -133,7 +152,8 @@
     facing: 1,
     grounded: true,
     jumps: 0,
-    throwTimer: 0
+    throwTimer: 0,
+    currentPlatform: platforms.find(platform => platform.ground) || null
   };
   let respawnPoint = { x: player.x, feetY: player.feetY };
   let cameraX = 0;
@@ -143,7 +163,9 @@
   let aim = null;
   let pointerAiming = false;
   let cooldown = 0;
-  let popupTimeout = 0;
+  let discoveryPlatform = null;
+  let popupDismissDelay = 0;
+  let popupExitTimer = 0;
   let previousTime = 0;
   let fallSoundTriggered = false;
   const birds = [
@@ -734,16 +756,15 @@
   }
 
   function announceDiscovery(target) {
+    window.clearTimeout(popupDismissDelay);
+    window.clearTimeout(popupExitTimer);
+    popup.classList.remove("is-exiting");
     popupTitle.textContent = target.title;
     popupCopy.textContent = target.text;
+    discoveryPlatform = player.currentPlatform;
     popup.setAttribute("aria-hidden", "false");
     popup.classList.remove("is-visible");
     requestAnimationFrame(() => popup.classList.add("is-visible"));
-    window.clearTimeout(popupTimeout);
-    popupTimeout = window.setTimeout(() => {
-      popup.classList.remove("is-visible");
-      popup.setAttribute("aria-hidden", "true");
-    }, 4200);
 
     discoveryTitle.textContent = target.title;
     discoveryCopy.textContent = target.text;
@@ -752,6 +773,21 @@
     void discoveryPanel.offsetWidth;
     discoveryPanel.classList.add("discovery-pulse");
     window.setTimeout(() => discoveryPanel.classList.remove("discovery-pulse"), 700);
+  }
+
+  function dismissDiscoveryPopup() {
+    if (!popup.classList.contains("is-visible") && popup.getAttribute("aria-hidden") === "true") return;
+    window.clearTimeout(popupDismissDelay);
+    window.clearTimeout(popupExitTimer);
+    discoveryPlatform = null;
+    popupDismissDelay = window.setTimeout(() => {
+      popup.classList.remove("is-visible");
+      popup.classList.add("is-exiting");
+      popupExitTimer = window.setTimeout(() => {
+        popup.classList.remove("is-exiting");
+        popup.setAttribute("aria-hidden", "true");
+      }, 320);
+    }, 1000);
   }
 
   function revealFact(target) {
@@ -772,10 +808,6 @@
     const dx = point.x - start.x;
     const dy = point.y - start.y;
     const distance = Math.max(1, Math.hypot(dx, dy));
-    if (distance > MAX_THROW_RANGE) {
-      feedback.textContent = "That target is too far away. Parkour closer before throwing.";
-      return;
-    }
     player.facing = facing;
     player.throwTimer = 0.24;
     playThrowSound();
@@ -804,6 +836,7 @@
     player.vy = 0;
     player.grounded = true;
     player.jumps = 0;
+    player.currentPlatform = platform;
     fallSoundTriggered = false;
     const checkpointX = platform.ground
       ? clamp(player.x, platform.x + 34, platform.x + platform.w - 34)
@@ -813,6 +846,7 @@
 
   function jump() {
     if (player.jumps >= 2) return;
+    dismissDiscoveryPopup();
     playJumpSound(player.jumps === 1);
     player.vy = player.jumps === 0 ? -610 : -550;
     player.grounded = false;
@@ -925,6 +959,9 @@
     const verticalDelta = player.vy * dt;
     player.vy += 1450 * dt;
     resolveVerticalMovement(previousFeet, verticalDelta);
+    if (!player.grounded && discoveryPlatform) {
+      dismissDiscoveryPopup();
+    }
 
     if (player.feetY > H + 100) {
       if (!fallSoundTriggered) {
@@ -939,6 +976,11 @@
       player.grounded = true;
       player.jumps = 0;
       player.throwTimer = 0;
+      player.currentPlatform = platforms.find(platform =>
+        platform.ground &&
+        player.x >= platform.x &&
+        player.x <= platform.x + platform.w
+      ) || null;
       fallSoundTriggered = false;
       projectiles = [];
       feedback.textContent = "Missed a ledge — safely respawned at your last platform.";
@@ -970,12 +1012,13 @@
       );
       if (target) {
         projectile.life = 0;
-        if (player.feetY > target.requiredFeetY) {
+        if (!canReachTarget(target)) {
           target.wobble = 1;
-          feedback.textContent = "That perch is too high from here. Jump onto a raised platform first.";
-        } else {
-          revealFact(target);
+          feedback.textContent = "Target reached! Parkour onto its nearby platform first.";
+          makeBurst(target.x, target.y, 8);
+          return;
         }
+        revealFact(target);
         return;
       }
 
@@ -1084,15 +1127,22 @@
     player.grounded = true;
     player.jumps = 0;
     player.throwTimer = 0;
+    player.currentPlatform = platforms.find(platform =>
+      platform.ground &&
+      player.x >= platform.x &&
+      player.x <= platform.x + platform.w
+    ) || null;
     fallSoundTriggered = false;
     respawnPoint = { x: player.x, feetY: player.feetY };
     cameraX = 0;
     discoveryTitle.textContent = "Meet the maker";
     discoveryCopy.textContent = "Reach a high perch and break a target to reveal a new fact. All background and study details are also listed below.";
     discoveryPanel.classList.remove("is-revealed", "discovery-pulse");
-    popup.classList.remove("is-visible");
+    window.clearTimeout(popupDismissDelay);
+    window.clearTimeout(popupExitTimer);
+    popup.classList.remove("is-visible", "is-exiting");
     popup.setAttribute("aria-hidden", "true");
-    window.clearTimeout(popupTimeout);
+    discoveryPlatform = null;
     feedback.textContent = "Move with A/D or arrows, jump with W/Up/Space, then click or tap a target.";
     saveProgress();
     updateProgress();

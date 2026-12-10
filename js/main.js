@@ -19,7 +19,7 @@ window.addEventListener("scroll", () => {
 updateScrollProgress();
 
 const revealElements = document.querySelectorAll(
-  ".page-heading, .section-heading, .fact-card, .project-card, .portal-card, .logic-gates-lab"
+  ".page-heading, .section-heading, .fact-card, .project-card, .portal-card, .logic-gates-lab, .contact-section"
 );
 const revealReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -50,5 +50,21 @@ if (navToggle && navLinks) {
     const open = navToggle.getAttribute("aria-expanded") === "true";
     navToggle.setAttribute("aria-expanded", String(!open));
     navLinks.classList.toggle("open", !open);
+  });
+}
+
+const copyEmailButton = document.querySelector("[data-copy-email]");
+if (copyEmailButton) {
+  copyEmailButton.addEventListener("click", async () => {
+    const email = copyEmailButton.dataset.copyEmail;
+    try {
+      await navigator.clipboard.writeText(email);
+      copyEmailButton.textContent = "Email copied";
+    } catch (error) {
+      copyEmailButton.textContent = email;
+    }
+    window.setTimeout(() => {
+      copyEmailButton.textContent = "Copy email";
+    }, 1800);
   });
 }

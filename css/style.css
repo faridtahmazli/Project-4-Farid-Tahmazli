@@ -242,7 +242,7 @@ h1, h2, h3 { font-family: "Trebuchet MS", "Segoe UI", sans-serif; font-weight: 9
 .pixel-frame {
   padding: 10px;
   border: 4px solid #2a4735;
-  background: #f0bf61;
+  background: #d9ad55;
   box-shadow: 8px 8px 0 rgba(6, 25, 19, .65);
 }
 .profile-photo {
@@ -289,6 +289,60 @@ h1, h2, h3 { font-family: "Trebuchet MS", "Segoe UI", sans-serif; font-weight: 9
 .portal-card strong { font-size: 17px; }
 .portal-card small { margin-top: 4px; color: var(--muted); font-size: 12px; }
 .portal-arrow { margin-left: auto; color: var(--sun); }
+.contact-section {
+  display: grid;
+  grid-template-columns: minmax(150px, .42fr) minmax(0, 1fr);
+  gap: 18px;
+  margin-top: 22px;
+  padding: 21px;
+  border: 3px solid #31583e;
+  background: rgba(13, 39, 32, .96);
+  box-shadow: 5px 5px 0 rgba(5, 22, 18, .6);
+}
+.contact-heading h2 { margin: 0; font-size: 24px; }
+.contact-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.contact-item {
+  display: flex;
+  min-width: 0;
+  min-height: 92px;
+  padding: 14px;
+  flex-direction: column;
+  justify-content: center;
+  border: 2px solid rgba(183, 223, 149, .27);
+  background: rgba(10, 34, 29, .9);
+  transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+.contact-item:hover {
+  transform: translateY(-4px);
+  border-color: var(--leaf-light);
+  box-shadow: 4px 6px 0 rgba(5, 22, 18, .48);
+}
+.contact-label { color: var(--mint); font-size: 10px; font-weight: 950; letter-spacing: 1px; text-transform: uppercase; }
+.contact-link {
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 4px;
+  color: var(--cream);
+  font-size: 14px;
+  font-weight: 850;
+  overflow-wrap: anywhere;
+  transition: color .2s ease;
+}
+.contact-link:hover { color: var(--sun); }
+.contact-copy {
+  width: fit-content;
+  margin-top: 9px;
+  padding: .65rem 1.4rem;
+  border: 2px solid rgba(183, 223, 149, .27);
+  border-radius: 999px;
+  color: var(--cream);
+  background: #24543b;
+  box-shadow: 2px 3px 0 rgba(5, 22, 18, .38);
+  font-size: 11px;
+  font-weight: 850;
+  transition: transform .2s ease, background-color .2s ease, border-color .2s ease;
+}
+.contact-copy:hover { border-color: var(--leaf-light); background: #34704a; }
 
 .page-heading { max-width: 790px; margin: 0 0 30px; }
 .page-heading h1 { font-size: clamp(40px, 6vw, 60px); }
@@ -380,6 +434,7 @@ h1, h2, h3 { font-family: "Trebuchet MS", "Segoe UI", sans-serif; font-weight: 9
   transform: translateY(-16px) scale(.96);
 }
 .game-discovery-popup.is-visible { animation: discovery-popup-in .32s cubic-bezier(.2, .8, .25, 1) forwards; }
+.game-discovery-popup.is-exiting { animation: discovery-popup-out .32s cubic-bezier(.4, 0, 1, 1) forwards; }
 .game-discovery-popup span {
   display: block;
   color: var(--sun);
@@ -394,6 +449,10 @@ h1, h2, h3 { font-family: "Trebuchet MS", "Segoe UI", sans-serif; font-weight: 9
   0% { opacity: 0; transform: translateY(-16px) scale(.96); }
   70% { opacity: 1; transform: translateY(2px) scale(1.01); }
   100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes discovery-popup-out {
+  0% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-12px) scale(.96); }
 }
 .ninja-game-controls { display: flex; margin-top: 13px; align-items: center; justify-content: space-between; gap: 14px; }
 .game-action-buttons { display: flex; flex: 0 0 auto; flex-wrap: wrap; gap: 9px; }
@@ -660,6 +719,8 @@ h1, h2, h3 { font-family: "Trebuchet MS", "Segoe UI", sans-serif; font-weight: 9
 }
 @media (max-width: 720px) {
   main { padding: 34px 16px 48px; }
+  .contact-section { grid-template-columns: 1fr; }
+  .contact-grid { grid-template-columns: 1fr; }
   .nav-shell { padding: 0 16px; }
   .nav-toggle { display: block; }
   .nav-links { position: absolute; top: 60px; right: 0; left: 0; display: none; padding: 9px 16px 15px; border-bottom: 3px solid #31583e; background: #0b241e; }
